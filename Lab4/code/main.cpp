@@ -5,14 +5,20 @@ int main()
 {
     FieldElement251_NB z = FieldElement251_NB::zero();
     FieldElement251_NB o = FieldElement251_NB::one();
+    FieldElement251_NB a("101100101");
 
-    std::cout << "Zero isZero: " << z.isZero() << ", isOne: " << z.isOne() << "\n";
-    std::cout << "One  isZero: " << o.isZero() << ", isOne: " << o.isOne() << "\n";
-    std::cout << "One  length: " << o.toBinaryString().length() << "\n";
-    std::cout << "One  (bin):  " << o << "\n";
+    std::cout << "a + a == 0: " << ((a + a) == z) << "\n";
+    std::cout << "a + 0 == a: " << ((a + z) == a) << "\n";
+    std::cout << "trace(0):   " << static_cast<int>(z.trace()) << "\n";
+    std::cout << "trace(1):   " << static_cast<int>(o.trace()) << "\n";
+    std::cout << "trace(a):   " << static_cast<int>(a.trace()) << "\n";
 
-    FieldElement251_NB a("10110");
-    std::cout << "a[0..4]: " << a.getBit(0) << a.getBit(1) << a.getBit(2) << a.getBit(3) << a.getBit(4) << "\n";
+    FieldElement251_NB sq = a;
+    for (size_t i = 0; i < FieldElement251_NB::M; ++i)
+    {
+        sq = sq.square();
+    }
+    std::cout << "a^(2^251) == a: " << (sq == a) << "\n";
 
     return 0;
 }

@@ -122,3 +122,49 @@ std::ostream& operator<<(std::ostream& os, const FieldElement251_NB& elem)
     os << elem.toBinaryString();
     return os;
 }
+
+FieldElement251_NB FieldElement251_NB::operator+(const FieldElement251_NB& other) const
+{
+    FieldElement251_NB res;
+    for (size_t i = 0; i < NUM_WORDS; ++i)
+    {
+        res.words[i] = words[i] ^ other.words[i];
+    }
+    return res;
+}
+
+FieldElement251_NB FieldElement251_NB::operator-(const FieldElement251_NB& other) const
+{
+    return *this + other;
+}
+
+FieldElement251_NB& FieldElement251_NB::operator+=(const FieldElement251_NB& other)
+{
+    for (size_t i = 0; i < NUM_WORDS; ++i)
+    {
+        words[i] ^= other.words[i];
+    }
+    return *this;
+}
+
+FieldElement251_NB& FieldElement251_NB::operator-=(const FieldElement251_NB& other)
+{
+    return *this += other;
+}
+
+FieldElement251_NB FieldElement251_NB::square() const
+{
+    FieldElement251_NB res;
+    uint64_t top_bit = (words[3] >> 58) & 1ULL;
+    res.words[0] = (words[0] << 1) | top_bit;
+    res.words[1] = (words[1] << 1) | (words[0] >> 63);
+    res.words[2] = (words[2] << 1) | (words[1] >> 63);
+    res.words[3] = ((words[3] << 1) | (words[2] >> 63)) & TOP_WORD_MASK;
+    return res;
+}
+
+uint8_t FieldElement251_NB::trace() const
+{
+    uint64_t folded = words[0] ^ words[1] ^ words[2] ^ words[3];
+    return static_cast<uint8_t>(__builtin_popcountll(folded) & 1);
+}

@@ -26,6 +26,14 @@ public:
     bool isOne() const;
     bool operator==(const FieldElement251_NB& other) const;
     bool operator!=(const FieldElement251_NB& other) const;
+    
+    FieldElement251_NB operator+(const FieldElement251_NB& other) const;
+    FieldElement251_NB operator-(const FieldElement251_NB& other) const;
+    FieldElement251_NB& operator+=(const FieldElement251_NB& other);
+    FieldElement251_NB& operator-=(const FieldElement251_NB& other);
+
+    FieldElement251_NB square() const;
+    uint8_t trace() const;
 
     int getBit(size_t index) const;
     void setBit(size_t index, int value);
