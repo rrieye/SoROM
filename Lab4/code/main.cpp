@@ -5,20 +5,15 @@ int main()
 {
     FieldElement251_NB z = FieldElement251_NB::zero();
     FieldElement251_NB o = FieldElement251_NB::one();
-    FieldElement251_NB a("101100101");
+    FieldElement251_NB a("10110010111000101011");
+    FieldElement251_NB b("01101100101011100101");
+    FieldElement251_NB c("11010101001101011010");
 
-    std::cout << "a + a == 0: " << ((a + a) == z) << "\n";
-    std::cout << "a + 0 == a: " << ((a + z) == a) << "\n";
-    std::cout << "trace(0):   " << static_cast<int>(z.trace()) << "\n";
-    std::cout << "trace(1):   " << static_cast<int>(o.trace()) << "\n";
-    std::cout << "trace(a):   " << static_cast<int>(a.trace()) << "\n";
-
-    FieldElement251_NB sq = a;
-    for (size_t i = 0; i < FieldElement251_NB::M; ++i)
-    {
-        sq = sq.square();
-    }
-    std::cout << "a^(2^251) == a: " << (sq == a) << "\n";
+    std::cout << "a * 0 == 0:             " << ((a * z) == z) << "\n";
+    std::cout << "a * 1 == a:             " << ((a * o) == a) << "\n";
+    std::cout << "a * a == a.square():    " << ((a * a) == a.square()) << "\n";
+    std::cout << "a * b == b * a:         " << ((a * b) == (b * a)) << "\n";
+    std::cout << "(a + b) * c == a*c+b*c: " << (((a + b) * c) == (a * c + b * c)) << "\n";
 
     return 0;
 }

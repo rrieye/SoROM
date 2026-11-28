@@ -168,3 +168,84 @@ uint8_t FieldElement251_NB::trace() const
     uint64_t folded = words[0] ^ words[1] ^ words[2] ^ words[3];
     return static_cast<uint8_t>(__builtin_popcountll(folded) & 1);
 }
+
+const std::array<FieldElement251_NB::LambdaRow, FieldElement251_NB::M>& FieldElement251_NB::getLambda()
+{
+    static const std::array<LambdaRow, M> lambda = []()
+    {
+        std::array<LambdaRow, M> table;
+        const int p = 2 * static_cast<int>(M) + 1;
+        std::array<int, M> pow2;
+        pow2[0] = 1;
+        for (size_t i = 1; i < M; ++i)
+        {
+            pow2[i] = (pow2[i - 1] * 2) % p;
+        }
+
+        for (size_t i = 0; i < M; ++i)
+        {
+            table[i].count = 0;
+            for (size_t j = 0; j < M; ++j)
+            {
+                int sum = (pow2[i] + pow2[j]) % p;
+                int diff1 = (pow2[i] - pow2[j] + p) % p;
+                int diff2 = (pow2[j] - pow2[i] + p) % p;
+                if (sum == 1 || sum == p - 1 || diff1 == 1 || diff2 == 1)
+                {
+                    table[i].cols[table[i].count] = static_cast<int>(j);
+                    table[i].count++;
+                }
+            }
+        }
+        return table;
+    }();
+    return lambda;
+}
+
+FieldElement251_NB FieldElement251_NB::rotateLeft1() const
+{
+    FieldElement251_NB res;
+    uint64_t low_bit = words[0] & 1ULL;
+    res.words[0] = (words[0] >> 1) | (words[1] << 63);
+    res.words[1] = (words[1] >> 1) | (words[2] << 63);
+    res.words[2] = (words[2] >> 1) | (words[3] << 63);
+    res.words[3] = (words[3] >> 1) | (low_bit << 58);
+    return res;
+}
+
+FieldElement251_NB FieldElement251_NB::operator*(const FieldElement251_NB& other) const
+{
+    const auto& lambda = getLambda();
+    FieldElement251_NB res;
+    FieldElement251_NB u = *this;
+    FieldElement251_NB v = other;
+
+    for (size_t i = 0; i < M; ++i)
+    {
+        int z_bit = 0;
+        for (size_t r = 0; r < M; ++r)
+        {
+            if (u.getBit(r))
+            {
+                for (int k = 0; k < lambda[r].count; ++k)
+                {
+                    z_bit ^= v.getBit(lambda[r].cols[k]);
+                }
+            }
+        }
+        if (z_bit)
+        {
+            res.setBit(i, 1);
+        }
+        u = u.rotateLeft1();
+        v = v.rotateLeft1();
+    }
+
+    return res;
+}
+
+FieldElement251_NB& FieldElement251_NB::operator*=(const FieldElement251_NB& other)
+{
+    *this = *this * other;
+    return *this;
+}

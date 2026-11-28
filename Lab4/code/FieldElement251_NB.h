@@ -26,11 +26,13 @@ public:
     bool isOne() const;
     bool operator==(const FieldElement251_NB& other) const;
     bool operator!=(const FieldElement251_NB& other) const;
-    
+
     FieldElement251_NB operator+(const FieldElement251_NB& other) const;
     FieldElement251_NB operator-(const FieldElement251_NB& other) const;
     FieldElement251_NB& operator+=(const FieldElement251_NB& other);
     FieldElement251_NB& operator-=(const FieldElement251_NB& other);
+    FieldElement251_NB operator*(const FieldElement251_NB& other) const;
+    FieldElement251_NB& operator*=(const FieldElement251_NB& other);
 
     FieldElement251_NB square() const;
     uint8_t trace() const;
@@ -43,6 +45,16 @@ public:
     static FieldElement251_NB fromBinaryString(const std::string& str);
 
     friend std::ostream& operator<<(std::ostream& os, const FieldElement251_NB& elem);
+
+private:
+    struct LambdaRow
+    {
+        int cols[2];
+        int count;
+    };
+
+    static const std::array<LambdaRow, M>& getLambda();
+    FieldElement251_NB rotateLeft1() const;
 };
 
 #endif
