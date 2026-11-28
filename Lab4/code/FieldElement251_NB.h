@@ -33,6 +33,9 @@ public:
     FieldElement251_NB& operator-=(const FieldElement251_NB& other);
     FieldElement251_NB operator*(const FieldElement251_NB& other) const;
     FieldElement251_NB& operator*=(const FieldElement251_NB& other);
+    FieldElement251_NB power(uint64_t n) const;
+    FieldElement251_NB power(const FieldElement251_NB& exponent) const;
+    FieldElement251_NB invert() const;
 
     FieldElement251_NB square() const;
     uint8_t trace() const;

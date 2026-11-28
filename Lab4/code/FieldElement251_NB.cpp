@@ -249,3 +249,109 @@ FieldElement251_NB& FieldElement251_NB::operator*=(const FieldElement251_NB& oth
     *this = *this * other;
     return *this;
 }
+
+FieldElement251_NB FieldElement251_NB::power(uint64_t n) const
+{
+    if (n == 0)
+    {
+        return FieldElement251_NB::one();
+    }
+
+    if (n == 1)
+    {
+        return *this;
+    }
+
+    FieldElement251_NB res = FieldElement251_NB::one();
+    FieldElement251_NB base = *this;
+
+    int highest_bit = 63;
+    while (highest_bit >= 0 && !((n >> highest_bit) & 1ULL))
+    {
+        highest_bit--;
+    }
+
+    for (int i = highest_bit; i >= 0; --i)
+    {
+        res = res.square();
+        if ((n >> i) & 1ULL)
+        {
+            res *= base;
+        }
+    }
+
+    return res;
+}
+
+FieldElement251_NB FieldElement251_NB::power(const FieldElement251_NB& exponent) const
+{
+    FieldElement251_NB res = FieldElement251_NB::one();
+    int first_bit = -1;
+
+    for (size_t i = 0; i < M; ++i)
+    {
+        if (exponent.getBit(i))
+        {
+            first_bit = static_cast<int>(i);
+            break;
+        }
+    }
+
+    if (first_bit == -1)
+    {
+        return res;
+    }
+
+    for (size_t i = static_cast<size_t>(first_bit); i < M; ++i)
+    {
+        res = res.square();
+        if (exponent.getBit(i))
+        {
+            res *= *this;
+        }
+    }
+
+    return res;
+}
+
+static FieldElement251_NB power2k(const FieldElement251_NB& a, int k)
+{
+    FieldElement251_NB res = a;
+    for (int i = 0; i < k; ++i)
+    {
+        res = res.square();
+    }
+    return res;
+}
+
+FieldElement251_NB FieldElement251_NB::invert() const
+{
+    if (isZero())
+    {
+        return FieldElement251_NB::zero();
+    }
+
+    size_t m_minus_1 = M - 1;
+    int highest_bit = 0;
+    while ((size_t(1) << (highest_bit + 1)) <= m_minus_1)
+    {
+        highest_bit++;
+    }
+
+    FieldElement251_NB b = *this;
+    int k = 1;
+
+    for (int i = highest_bit - 1; i >= 0; --i)
+    {
+        b = power2k(b, k) * b;
+        k *= 2;
+
+        if ((m_minus_1 >> i) & 1)
+        {
+            b = b.square() * (*this);
+            k += 1;
+        }
+    }
+
+    return b.square();
+}
