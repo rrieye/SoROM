@@ -255,20 +255,37 @@ FieldElement251 FieldElement251::square() const
     return res;
 }
 
-FieldElement251 FieldElement251::power(uint64_t exponent) const
+FieldElement251 FieldElement251::power(uint64_t n) const
 {
+    if (n == 0)
+    {
+        return FieldElement251::one();
+    }
+
+    if (n == 1)
+    {
+        return *this;
+    }
+
     FieldElement251 res = FieldElement251::one();
     FieldElement251 base = *this;
 
-    while (exponent > 0)
+    int highest_bit = 63;
+    while (highest_bit >= 0 && !((n >> highest_bit) & 1ULL))
     {
-        if (exponent & 1ULL)
+        highest_bit--;
+    }
+
+    for (int i = highest_bit; i >= 0; --i)
+    {
+        res = res.square();
+
+        if ((n >> i) & 1ULL)
         {
             res *= base;
         }
-        base = base.square();
-        exponent >>= 1ULL;
     }
+
     return res;
 }
 
