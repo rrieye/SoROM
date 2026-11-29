@@ -114,4 +114,49 @@ inline void runAllTests()
     testFieldIdentities(10);
 }
 
+inline void printReportDemo(
+    const FieldElement251_NB& a,
+    const FieldElement251_NB& b,
+    const FieldElement251_NB& c,
+    const FieldElement251_NB& n)
+{
+    FieldElement251_NB z = FieldElement251_NB::zero();
+    FieldElement251_NB o = FieldElement251_NB::one();
+
+    FieldElement251_NB sum = a + b;
+    FieldElement251_NB prod = a * b;
+    FieldElement251_NB sq = a.square();
+    uint8_t tr = a.trace();
+    FieldElement251_NB pow_n = a.power(n);
+    FieldElement251_NB inv = a.invert();
+
+    FieldElement251_NB lhs = (a + b) * c;
+    FieldElement251_NB rhs = (b * c) + (c * a);
+    FieldElement251_NB inv_check = a * inv;
+    FieldElement251_NB fermat_check = a.power(o);
+
+    std::cout << "\n--- Report Section 3: Operations ---\n";
+    std::cout << "0:           " << z << "\n";
+    std::cout << "1:           " << o << "\n";
+    std::cout << "a:           " << a << "\n";
+    std::cout << "b:           " << b << "\n";
+    std::cout << "n:           " << n << "\n";
+    std::cout << "a + b:       " << sum << "\n";
+    std::cout << "a * b:       " << prod << "\n";
+    std::cout << "a^2:         " << sq << "\n";
+    std::cout << "tr(a):       " << static_cast<int>(tr) << "\n";
+    std::cout << "a^n:         " << pow_n << "\n";
+    std::cout << "a^(-1):      " << inv << "\n";
+
+    std::cout << "\n--- Report Section 4: Identity Checks ---\n";
+    std::cout << "c:           " << c << "\n";
+    std::cout << "(a + b) * c: " << lhs << "\n";
+    std::cout << "b*c + c*a:   " << rhs << "\n";
+    std::cout << "Distributive equal: " << (lhs == rhs) << "\n";
+    std::cout << "a * a^(-1):  " << inv_check << "\n";
+    std::cout << "Inverse == 1:       " << (inv_check == o) << "\n";
+    std::cout << "a^(2^251-1): " << fermat_check << "\n";
+    std::cout << "Fermat == 1:        " << (fermat_check == o) << "\n";
+}
+
 #endif

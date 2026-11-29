@@ -355,3 +355,66 @@ FieldElement251_NB FieldElement251_NB::invert() const
 
     return b.square();
 }
+
+std::string FieldElement251_NB::toHexString() const
+{
+    std::string bin = "00000" + toBinaryString();
+    static const char* HEX_DIGITS = "0123456789ABCDEF";
+    std::string hex;
+    hex.reserve(64);
+
+    for (size_t i = 0; i < 256; i += 4)
+    {
+        int val = 0;
+        for (size_t j = 0; j < 4; ++j)
+        {
+            val = (val << 1) | (bin[i + j] == '1' ? 1 : 0);
+        }
+        hex.push_back(HEX_DIGITS[val]);
+    }
+
+    return hex;
+}
+
+FieldElement251_NB FieldElement251_NB::fromHexString(const std::string& hex_str)
+{
+    std::string bin;
+    bin.reserve(hex_str.length() * 4);
+
+    for (char ch : hex_str)
+    {
+        int val = 0;
+        if (ch >= '0' && ch <= '9')
+        {
+            val = ch - '0';
+        }
+        else if (ch >= 'A' && ch <= 'F')
+        {
+            val = 10 + (ch - 'A');
+        }
+        else if (ch >= 'a' && ch <= 'f')
+        {
+            val = 10 + (ch - 'a');
+        }
+        else
+        {
+            continue;
+        }
+
+        for (int b = 3; b >= 0; --b)
+        {
+            bin.push_back(((val >> b) & 1) ? '1' : '0');
+        }
+    }
+
+    if (bin.length() > M)
+    {
+        bin = bin.substr(bin.length() - M);
+    }
+    else if (bin.length() < M)
+    {
+        bin = std::string(M - bin.length(), '0') + bin;
+    }
+
+    return fromBinaryString(bin);
+}

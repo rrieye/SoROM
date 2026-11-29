@@ -19,6 +19,9 @@ public:
     explicit FieldElement251_NB(const std::array<uint64_t, NUM_WORDS>& w);
     explicit FieldElement251_NB(const std::string& bin_str);
 
+    std::string toHexString() const;
+    static FieldElement251_NB fromHexString(const std::string& hex_str);
+
     static FieldElement251_NB zero();
     static FieldElement251_NB one();
 
